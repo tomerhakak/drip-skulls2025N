@@ -10,6 +10,31 @@ class EntranceScreen extends StatefulWidget {
 }
 
 class _EntranceScreenState extends State<EntranceScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Preload video in background while user sees entrance screen
+    _preloadVideo();
+  }
+  
+  void _preloadVideo() {
+    print('🎬 Preloading video in background...');
+    // Create invisible video element to preload
+    final script = '''
+      if (!window.videoPreloaded) {
+        var video = document.createElement('video');
+        video.preload = 'auto';
+        video.muted = true;
+        video.style.display = 'none';
+        video.src = './intro_video.mp4?v=2025';
+        document.body.appendChild(video);
+        window.videoPreloaded = true;
+        console.log('🎬 Video preloading started...');
+      }
+    ''';
+    html.document.head?.append(html.ScriptElement()..text = script);
+  }
+
   void _startVideo() {
     print('🎬 Redirecting to video intro page...');
     // Redirect to dedicated video HTML page

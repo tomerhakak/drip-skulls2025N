@@ -62,7 +62,10 @@
     </style>
 </head>
 <body>
-    <div id="loading">🎬 Click to Start Video</div>
+    <div id="loading">
+        <div>🎬 Loading Video...</div>
+        <div id="progress" style="margin-top: 10px; font-size: 14px;">0%</div>
+    </div>
     
     <video id="video" autoplay muted playsinline preload="auto">
         <source src="intro_video.mp4?v=2025" type="video/mp4">
@@ -75,14 +78,50 @@
     <script>
         const video = document.getElementById('video');
         const loading = document.getElementById('loading');
+        const progress = document.getElementById('progress');
         const skipButton = document.getElementById('skip-button');
         
         console.log('🎬 Video intro page loaded');
         
-        // Hide loading when video can play
+        // Track loading progress
+        video.addEventListener('loadstart', () => {
+            console.log('🎬 Video load started');
+            progress.textContent = 'Starting...';
+        });
+        
+        video.addEventListener('progress', () => {
+            if (video.buffered.length > 0) {
+                const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+                const duration = video.duration;
+                if (duration > 0) {
+                    const percent = Math.round((bufferedEnd / duration) * 100);
+                    progress.textContent = `Loading: ${percent}%`;
+                    console.log(`🎬 Video buffered: ${percent}%`);
+                }
+            }
+        });
+        
+        video.addEventListener('loadeddata', () => {
+            console.log('🎬 Video data loaded');
+            progress.textContent = 'Data loaded...';
+        });
+        
+        // Hide loading when video can play through
+        video.addEventListener('canplaythrough', () => {
+            console.log('🎬 Video can play through - ready!');
+            progress.textContent = 'Ready!';
+            setTimeout(() => {
+                loading.style.display = 'none';
+                startVideo();
+            }, 500);
+        });
+        
+        // Fallback for canplay
         video.addEventListener('canplay', () => {
             console.log('🎬 Video can play');
-            loading.style.display = 'none';
+            if (loading.style.display !== 'none') {
+                progress.textContent = 'Almost ready...';
+            }
         });
         
         // When video starts playing
